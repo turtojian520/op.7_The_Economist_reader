@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {articlePath} from '../src/article-path.js';
 import {createBrowserApi} from '../src/browser-api.js';
 const fixtures = Object.fromEntries(await Promise.all(['catalog','dictionary','translations'].map(async name => ['/content/'+name+'.json',JSON.parse(await readFile(new URL('../public/content/'+name+'.json',import.meta.url)))])));
 const storage = () => {const data = new Map();return {getItem:k => data.get(k)??null,setItem:(k,v) => data.set(k,v)}};
@@ -20,17 +21,17 @@ test('article API retains inline figure positions and all four economic data ima
   assert.deepEqual(full.blocks.filter(b=>b.type==='paragraph').map(b=>b.paragraphId),full.paragraphs.map(p=>p.id));
   assert.deepEqual(full.blocks.filter(b=>b.type==='image').map(b=>b.src),full.images);
   for(const b of full.blocks.filter(b=>b.type==='image')) assert.ok((await readFile(new URL('../public'+b.src,import.meta.url))).length>0);
-  if(full.imageOnly) assert.equal(full.blocks.length,4);
+  if(full.imageOnly && full.section === 'Economic & financial indicators') assert.equal(full.blocks.length,4);
  }
 });
 
-test('all nine editions are readable with no workstation paths in published content',async()=>{
+test('all imported editions are readable with no workstation paths in published content',async()=>{
  const api=makeApi(storage());const catalog=await api('/catalog');
- assert.equal(catalog.articles.length,431);
- assert.deepEqual(catalog.issues.map(i=>[i.id,i.articleCount]),[
-  ['2026-11-21',80],['2026-11-14',76],['2026-11-07',76],['2026-10-24',75],['2026-10-03',74],
-  ['2026-11-14-spiegel',9],['2026-09-atlantic',15],['2026-08-atlantic',13],['2026-06-atlantic',13]
- ]);
+ assert.equal(catalog.articles.length,2162);
+ assert.equal(catalog.issues.length,32);
+ assert.equal(catalog.issues.filter(i=>i.title==='The Economist').length,28);
+ assert.equal(catalog.issues.filter(i=>i.title==='The Atlantic').length,3);
+ assert.equal(catalog.issues.filter(i=>i.title.startsWith('DER SPIEGEL')).length,1);
  assert.ok(catalog.articles.every(a=>!a.paragraphs));
  for(const issue of catalog.issues){
   assert.equal(catalog.articles.filter(a=>a.issueId===issue.id).length,issue.articleCount);
@@ -116,4 +117,19 @@ test('favorites reject blocked storage and malformed stored favorites',async()=>
  await assert.rejects(api('/favorites',{articleId:article.id,saved:true}),/未能保存/);
  const s=storage();s.setItem('margin-reader-share:v1',JSON.stringify({notes:[],drafts:[],vocabulary:[],attempts:[],reading:[],decisions:[],favorites:null}));
  await assert.rejects(makeApi(s)('/state'),/无法读取/);
+});
+
+test('the Pages index loads full text on demand and notes reuse that text', async () => {
+ const {paragraphs, blocks, images, ...preview} = article;
+ const paths = [];
+ const api = createBrowserApi({storage:storage(), fetcher:async path => {
+  paths.push(path);
+  return new Response(JSON.stringify(path === '/content/catalog.json' ? {articles:[preview]} : article));
+ }});
+ await api('/catalog');
+ assert.deepEqual(paths, ['/content/catalog.json']);
+ assert.deepEqual(await api('/article/'+article.id), article);
+ await api('/notes',{...selection,quote:selection.text,kind:'highlight'});
+ assert.equal((await api('/state')).notes.length,1);
+ assert.deepEqual(paths,['/content/catalog.json',articlePath(article.id)]);
 });

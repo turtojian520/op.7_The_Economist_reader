@@ -1,3 +1,4 @@
+import {articlePath} from './article-path.js';
 import {apiUrl, assetUrl} from './urls.js';
 
 const STORAGE_KEY = 'margin-reader-share:v1';
@@ -49,8 +50,7 @@ export function createBrowserApi({storage, fetcher = globalThis.fetch, makeId = 
     const d = new Date(now());d.setDate(d.getDate() + offset);
     return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
   };
-  const contextFor = (articles, data, quoteKey = 'text') => {
-    const a = articles.find(a => a.id === string(data, 'articleId', 80, true));
+  const contextFor = (a, data, quoteKey = 'text') => {
     const p = a?.paragraphs.find(p => p.id === string(data, 'paragraphId', 20, true));
     const quote = string(data, quoteKey, 4000, true);
     if (!a || !p || !p.text.includes(quote)) throw new Error('选区与原文不匹配，请重新选择。');
@@ -65,9 +65,18 @@ export function createBrowserApi({storage, fetcher = globalThis.fetch, makeId = 
     }
     const catalog = await load('/content/catalog.json');
     const articles = catalog.articles;
-    if (!body && path === '/catalog') return {...clone(catalog), articles:articles.map(({paragraphs,...article}) => clone(article))};
+    const getArticle = async id => {
+      const article = articles.find(entry => entry.id === id);
+      if (!article || Array.isArray(article.paragraphs)) return article;
+      const path = articlePath(id);
+      return path ? load(path) : undefined;
+    };
+    if (!body && path === '/catalog') {
+      const {articles, ...metadata} = catalog;
+      return clone({...metadata, articles:articles.map(({paragraphs,...article}) => article)});
+    }
     if (!body && path.startsWith('/article/')) {
-      const a = articles.find(a => a.id === path.slice('/article/'.length));
+      const a = await getArticle(path.slice('/article/'.length));
       if (!a) throw new Error('文章不存在。');return clone(a);
     }
     if (!body) throw new Error('页面请求不存在。');
@@ -78,6 +87,20 @@ export function createBrowserApi({storage, fetcher = globalThis.fetch, makeId = 
       return result;
     }
 
+    let selections = [];
+    if (path === '/vocabulary/batch') {
+      if (!Array.isArray(body.words) || !body.words.length || body.words.length > 8) {
+        throw new Error('请选择 1–8 个重点词汇。');
+      }
+      selections = body.words;
+    } else if (path === '/notes' || path === '/vocabulary') {
+      selections = [body];
+    }
+    // Fetch any article bodies before reading state, so a concurrent save during
+    // the network request remains visible to the mutation.
+    const selected = selections.length
+      ? await Promise.all(selections.map(selection => getArticle(string(selection, 'articleId', 80, true))))
+      : [];
     const state = read();
     const createdAt = now().toISOString();
     let result;
@@ -96,15 +119,14 @@ export function createBrowserApi({storage, fetcher = globalThis.fetch, makeId = 
       state.reading = [result,...state.reading.filter(r => r.id !== articleId)];
     } else if (path === '/notes') {
       if (!['note','highlight'].includes(body.kind)) throw new Error('不能直接创建已确认笔记。');
-      const {a,p,quote} = contextFor(articles,body,'quote');
+      const {a,p,quote} = contextFor(selected[0],body,'quote');
       result = {id:makeId(),...related(a,p,quote),text:string(body,'noteText',5000,body.kind === 'note'),tag:string(body,'tag',80),kind:body.kind,author:'user',createdAt};
       state.notes.push(result);
     } else if (path === '/vocabulary/batch') {
-      if(!Array.isArray(body.words)||!body.words.length||body.words.length>8)throw new Error('请选择 1–8 个重点词汇。');
       let added=0;
       // Validate the complete batch before the single storage write.
-      for(const word of body.words){
-        const {a,p,quote}=contextFor(articles,word);
+      for (const [index, word] of selections.entries()) {
+        const {a,p,quote}=contextFor(selected[index],word);
         if(!/^[A-Za-z][A-Za-z’' -]{0,65}$/.test(quote)||quote.split(' ').length>5)throw new Error('请选择英文单词或短语。');
         if(state.vocabulary.some(v=>v.articleId===a.id&&v.word.toLowerCase()===quote.toLowerCase()))continue;
         state.vocabulary.push({id:makeId(),...related(a,p,quote),word:quote,meaning:string(word,'meaning',500,true),phonetic:string(word,'phonetic',100),partOfSpeech:string(word,'partOfSpeech',60),context:p.text,createdAt,dueAt:today(0)});
@@ -112,7 +134,7 @@ export function createBrowserApi({storage, fetcher = globalThis.fetch, makeId = 
       }
       result={added};
     } else if (path === '/vocabulary') {
-      const {a,p,quote} = contextFor(articles,body);
+      const {a,p,quote} = contextFor(selected[0],body);
       if (!/^[A-Za-z][A-Za-z’' -]{0,65}$/.test(quote) || quote.split(' ').length > 5) throw new Error('请选择英文单词或短语。');
       const old = state.vocabulary.find(v => v.word.toLowerCase() === quote.toLowerCase() && v.articleId === a.id && v.paragraphId === p.id);
       if (old) return clone(old);

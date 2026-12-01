@@ -6,6 +6,7 @@ on:
     paths:
       - 'sites/margin-reader-share/worker/**'
       - 'sites/margin-reader-share/demo-public/content/**'
+      - 'sites/margin-reader-share/src/article-path.js'
       - 'sites/margin-reader-share/wrangler.pages-api.jsonc'
       - 'sites/margin-reader-share/package*.json'
       - '.github/workflows/reader-worker.yml'

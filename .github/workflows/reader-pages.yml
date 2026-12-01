@@ -40,8 +40,9 @@ jobs:
       - name: Verify public artifact
         run: |
           test -f dist-pages/index.html
-          cmp dist-pages/content/catalog.json demo-public/content/catalog.json
-          test ! -e dist-pages/media
+          test -f dist-pages/content/catalog.json
+          test -d dist-pages/content/articles
+          test -d dist-pages/media
           test ! -e dist-pages/.openai
       - name: Verify Worker build
         run: npm run deploy:worker -- --dry-run
