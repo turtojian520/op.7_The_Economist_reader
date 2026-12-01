@@ -89,7 +89,7 @@ export function createLookupService({fetcher = globalThis.fetch,loadCatalog,cloc
       const url=new URL(request.url);
       if(url.pathname==='/api/ai/status')return respond({loginRequired:false,allowed:true,configured:!!env.DEEPSEEK_API_KEY,model:env.DEEPSEEK_MODEL||'deepseek-flash'});
       if(request.method!=='POST')return respond({error:'需要 POST 请求。'},405);
-      const origin=request.headers.get('origin');if(origin&&origin!==url.origin)throw new LookupError('请在当前阅读器中发起查询。',403,'origin_mismatch');
+      const origin=request.headers.get('origin');if(origin&&origin!==(env.READER_ORIGIN || url.origin))throw new LookupError('请在当前阅读器中发起查询。',403,'origin_mismatch');
       if(!request.headers.get('content-type')?.includes('application/json'))throw new LookupError('需要 JSON 请求。',415);
       const raw=await request.text();if(raw.length>14000)throw new LookupError('选区过长，请缩短后重试。',413);
       let body;try{body=JSON.parse(raw);}catch{throw new LookupError('请求格式无效。');}

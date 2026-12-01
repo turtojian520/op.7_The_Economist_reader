@@ -1,3 +1,5 @@
+import {apiUrl, assetUrl} from './urls.js';
+
 const STORAGE_KEY = 'margin-reader-share:v1';
 const kinds = ['notes', 'drafts', 'vocabulary', 'attempts', 'reading', 'favorites'];
 const emptyState = () => Object.fromEntries([...kinds, 'decisions'].map(key => [key, []]));
@@ -8,7 +10,7 @@ export function createBrowserApi({storage, fetcher = globalThis.fetch, makeId = 
   const content = new Map();
   const getStorage = () => storage || globalThis.localStorage;
   const load = path => {
-    if (!content.has(path)) content.set(path, fetcher(path).then(async response => {
+    if (!content.has(path)) content.set(path, fetcher(assetUrl(path)).then(async response => {
       if (!response.ok) throw new Error('期刊加载失败，请刷新重试。');
       return response.json();
     }).catch(error => {content.delete(path);throw error;}));
@@ -70,7 +72,7 @@ export function createBrowserApi({storage, fetcher = globalThis.fetch, makeId = 
     }
     if (!body) throw new Error('页面请求不存在。');
     if (path === '/lookup') {
-      const response = await fetcher('/api/lookup', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:options.signal});
+      const response = await fetcher(apiUrl('/api/lookup'), {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:options.signal});
       let result;try{result=await response.json();}catch{throw new Error('翻译服务返回异常，请重试。');}
       if(!response.ok){const error=new Error(result.error||'查询失败，请重试。');error.code=result.code;error.status=response.status;throw error;}
       return result;

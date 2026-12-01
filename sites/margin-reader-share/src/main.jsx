@@ -39,6 +39,7 @@ import { ArticleFigure } from "./ArticleFigure.jsx";
 import { ArticleSummary } from "./ArticleSummary.jsx";
 import { LookupPanel } from "./LookupPanel.jsx";
 
+import { assetUrl } from "./urls.js";
 import { api } from "./browser-api.js";
 
 const date = (d) => d.replaceAll("-", ".");
@@ -442,16 +443,16 @@ function App() {
                     开始阅读 <Icon name={ArrowUpRight} />
                   </button>
                 </div>
-                <button
+                {featured.image && <button
                   className="story-image"
                   onClick={() => openArticle(featured.id)}
                   aria-label="阅读本期选读"
                 >
                   <img
-                    src={featured.image}
-                    alt="本篇经济学人文章的实验室主题插图"
+                    src={assetUrl(featured.image)}
+                    alt={featured.title + " 配图"}
                   />
-                </button>
+                </button>}
               </div>
               <aside className="reading-invitation">
                 <Icon name={BookMarked} size={26} />
@@ -498,10 +499,10 @@ function App() {
                       });
                     }}
                   >
-                    <img
-                      src={i.cover}
+                    {i.cover && <img
+                      src={assetUrl(i.cover)}
                       alt={i.title + " " + i.date + " 封面"}
-                    />
+                    />}
                     <span className="issue-info">
                       <span>{i.title}</span>
                       <strong>{date(i.date)}</strong>
@@ -705,7 +706,7 @@ function App() {
                     ...article.paragraphs.map((p) => ({ type: "paragraph", paragraphId: p.id })),
                   ]).map((block, blockIndex) => {
                     if (block.type === "image") return (
-                      <ArticleFigure key={`image-${blockIndex}`} src={block.src}
+                      <ArticleFigure key={`image-${blockIndex}`} src={assetUrl(block.src)}
                         alt={block.alt || `${article.title} · 原刊配图`} />
                     );
                     const p = article.paragraphs.find((p) => p.id === block.paragraphId);

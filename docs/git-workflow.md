@@ -32,7 +32,7 @@ gh pr create --base main
 
 ## 提交内容与验证
 
-源码、Wiki、素材和已有验证记录纳入 Git；依赖、构建输出、缓存、密钥和本地 MariaDB 运行数据由 `.gitignore` 排除。GitHub 公开仓库中的已提交文件可被所有人读取。Sites 发布仍使用既有站点配置；Git 推送本身不触发站点部署。
+源码、Wiki、素材和已有验证记录纳入 Git；依赖、构建输出、缓存、密钥和本地 MariaDB 运行数据由 `.gitignore` 排除。GitHub 公开仓库中的已提交文件可被所有人读取。旁读协作演示站通过 GitHub Actions 发布到 GitHub Pages 与 Cloudflare Workers，见[部署说明](pages-workers.md)。
 
 当前本机 `sites/margin-reader-share/` 保留 Sites 独立仓库的 Git 元数据；主仓库直接跟踪其中的源码文件，不使用 submodule。分享版修改后，在项目根目录提交可保存完整项目；Sites 发布产生的内部提交不会自动成为主仓库提交，发布后仍需在根目录检查并提交文件变更。新克隆和 Worktree 中只有主仓库历史。
 
