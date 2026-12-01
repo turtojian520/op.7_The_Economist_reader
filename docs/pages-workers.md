@@ -1,10 +1,10 @@
 # 旁读的 GitHub Pages 与 Cloudflare Workers 部署
 
-GitHub Pages 发布 React 阅读器和 `sites/margin-reader-share/demo-public/` 下的原创示例。Cloudflare Worker 提供查词、翻译、概括和状态 API。它从同一份示例目录验证选区与原文。笔记、收藏、词汇和进度仍存储在浏览器内，新站使用自己的存储。
+GitHub Pages 发布 React 阅读器和分享版已导入的期刊、新闻合集。构建从 `sites/margin-reader-share/public/content/catalog.json` 生成轻量目录与逐篇正文文件，并复制目录引用的图片。Cloudflare Worker 从 Pages 读取单篇正文来验证选区和生成概括。笔记、收藏、词汇和进度仍存储在浏览器内，新站使用自己的存储。
 
 ## 本地开发
 
-在仓库根目录运行：
+本地需要 Node 24 和 Python 3。在仓库根目录运行：
 
 ```bash
 cd sites/margin-reader-share
@@ -24,4 +24,6 @@ npm run build:pages -- --base=/op.7_The_Economist_reader/
 
 Worker 的 `READER_ORIGIN` 应与前端的协议和域名一致。GitHub Pages 项目的仓库路径属于 Vite 的 base。CORS 来源校验约束浏览器跨站访问，现有实例内限流控制上游调用频率。生产密钥存放在 Cloudflare，GitHub 部署令牌只用于发布 Worker。
 
-更换公开目录中的内容前，先确认拥有相应的公开发布权限。文章目录变更后同时发布前端和对应的 Worker 版本。
+原型书架内容更新后，可运行 `python3 prototype/scripts/sync_share_catalog.py`，提交分享版目录和引用的图片。合并后发布 Pages 即可更新馆藏。Worker 的 `READER_BASE_URL` 指向 Pages 项目的根地址，含仓库路径且末尾无斜杠。
+
+干净检出时，测试和 Pages 构建会按 `scripts/pages-media.json` 从固定版本的原始 MOBI 档案恢复缺失配图，下载后核对 SHA-256。恢复的图片与本地阅读器逐字节一致。已在本地导入的图片直接复用。

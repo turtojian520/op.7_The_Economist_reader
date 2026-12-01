@@ -1,6 +1,6 @@
 import {defineConfig} from 'vite';
 
 export default defineConfig({
-  publicDir: 'demo-public',
+  publicDir: false,
   build: {outDir: 'dist-pages'},
 });

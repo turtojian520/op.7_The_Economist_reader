@@ -12,7 +12,11 @@ const list = (value,key,limit=6) => (Array.isArray(value)?value:[]).slice(0,limi
   return Object.fromEntries(Object.entries(item||{}).filter(([,v])=>typeof v==='string').map(([k,v])=>[k,clean(v,700)]));
 });
 
-export function createLookupService({fetcher = globalThis.fetch,loadCatalog,clock = Date.now}={}) {
+export function createLookupService({fetcher = globalThis.fetch,loadCatalog,loadArticle,clock = Date.now}={}) {
+  const getArticle = loadArticle ?? (async (id, request, env) => {
+    const catalog = await loadCatalog(request, env);
+    return catalog.articles.find(article => article.id === id);
+  });
   const cache=new Map(), pending=new Map(), limits=new Map();
   let total={until:0,count:0};
   const consumeCall = request => {
@@ -94,8 +98,7 @@ export function createLookupService({fetcher = globalThis.fetch,loadCatalog,cloc
       const raw=await request.text();if(raw.length>14000)throw new LookupError('选区过长，请缩短后重试。',413);
       let body;try{body=JSON.parse(raw);}catch{throw new LookupError('请求格式无效。');}
       if(url.pathname==='/api/summary'){
-        const catalog=await loadCatalog(request,env);
-        const article=catalog.articles.find(a=>a.id===body.articleId);
+        const article=await getArticle(body.articleId,request,env);
         if(!article)throw new LookupError('未找到这篇文章。',404,'article_not_found');
         const paragraphs=(article.paragraphs||[]).filter(p=>typeof p.text==='string'&&p.text.trim()).map(p=>({id:p.id,text:p.text}));
         if(!paragraphs.length)throw new LookupError('这篇内容仅有图表，暂无可供概括的正文。',422,'no_text');
@@ -112,7 +115,7 @@ export function createLookupService({fetcher = globalThis.fetch,loadCatalog,cloc
       if(task==='dictionary'){
         if(!wordPattern.test(text)||text.length>80)throw new LookupError('词典查询请输入英文单词或短语。');
       }else{
-        const catalog=await loadCatalog(request,env);const a=catalog.articles.find(a=>a.id===body.articleId);const p=a?.paragraphs.find(p=>p.id===body.paragraphId);
+        const a=await getArticle(body.articleId,request,env);const p=a?.paragraphs.find(p=>p.id===body.paragraphId);
         if(!p||!p.text.includes(text))throw new LookupError('选区与原文不匹配，请重新选择。');
         context=p.text.slice(0,8000);title=a.title;
       }
