@@ -25,6 +25,7 @@ export function ArticleFigure({ src, alt }) {
             <span>{alt}</span>
             <button onClick={() => setZoomed(!zoomed)} aria-pressed={zoomed}>{zoomed ? "适应窗口" : "放大 2 倍"}</button>
             <a href={src} target="_blank" rel="noreferrer">打开原图</a>
+            <a href={src} download>下载图片</a>
             <button onClick={close} autoFocus aria-label="关闭图片">关闭 ×</button>
           </div>
           <div className="figure-viewport" tabIndex={0} aria-label="图片浏览区域，可滚动查看细节">
