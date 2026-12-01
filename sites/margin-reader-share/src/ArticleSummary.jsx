@@ -52,7 +52,8 @@ export function ArticleSummary({article, onLookup, onAddWords, saving, vocabular
     });
     return () => {active = false;};
   }, [article, hasText, attempt]);
-  const allAdded = result?.vocabulary.every(w => vocabulary.some(v => v.articleId === article.id && v.word.toLowerCase() === w.word.toLowerCase()));
+  const isAdded = word => vocabulary.some(v => v.articleId === article.id && v.word.toLowerCase() === word.toLowerCase());
+  const allAdded = result?.vocabulary.every(w => isAdded(w.word));
   return <section className="article-summary" aria-label="中文文章概括" aria-busy={hasText && !result && !error}>
     <span className="summary-eyebrow">读懂这一篇</span>
     <h2>文章概括</h2>
@@ -68,6 +69,7 @@ export function ArticleSummary({article, onLookup, onAddWords, saving, vocabular
       <p>点击单词查看词典与原文语境。</p>
       <ul className="key-vocabulary">{result.vocabulary.map(w => <li key={w.word}>
         <button className="key-word" onClick={() => onLookup({text:w.word,paragraphId:w.paragraphId,articleId:article.id})}>{w.word}</button>
+        {isAdded(w.word) && <Check size={15} role="img" aria-label="已加入单词表" style={{marginLeft: 8, verticalAlign: 'middle'}} />}
         <div className="key-word-meta"><span>{w.partOfSpeech}</span><span>{w.phonetic || '音标待确认'}</span></div>
         <p>{w.meaning}</p>
       </li>)}</ul>
