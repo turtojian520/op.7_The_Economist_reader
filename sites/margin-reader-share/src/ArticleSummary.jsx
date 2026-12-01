@@ -1,6 +1,8 @@
 import React, {useEffect, useState} from 'react';
 import {Loader, RotateCcw, Plus, Check} from 'lucide-react';
 
+import {apiUrl} from './urls.js';
+
 const pending = new Map();
 const CACHE_KEY = 'margin:article-summaries:v3';
 const valid = data => data?.kind === 'summary' && typeof data.overview === 'string' && typeof data.conclusion === 'string' && Array.isArray(data.vocabulary) && data.vocabulary.length > 0 && Array.isArray(data.points) && data.points.every(p => typeof p === 'string');
@@ -18,7 +20,7 @@ async function loadSummary(article) {
   if (cached?.until > Date.now() && valid(cached.data)) return cached.data;
   if (!pending.has(key)) {
     const request = (async () => {
-      const response = await fetch('/api/summary', {
+      const response = await fetch(apiUrl('/api/summary'), {
         method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({articleId: article.id}), signal: AbortSignal.timeout(65000),
       });

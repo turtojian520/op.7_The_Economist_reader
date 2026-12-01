@@ -1,0 +1,40 @@
+name: Reader Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sites/margin-reader-share/worker/**'
+      - 'sites/margin-reader-share/demo-public/content/**'
+      - 'sites/margin-reader-share/wrangler.pages-api.jsonc'
+      - 'sites/margin-reader-share/package*.json'
+      - '.github/workflows/reader-worker.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reader-worker-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sites/margin-reader-share
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: sites/margin-reader-share/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run deploy:worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

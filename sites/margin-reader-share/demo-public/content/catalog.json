@@ -1,0 +1,25 @@
+{
+  "issues": [
+    {"id":"2026-12-01","date":"2026-12-01","title":"Margin 原创示例","articleCount":2,"sections":["Learning","Design"]}
+  ],
+  "articles": [
+    {
+      "id":"margin-demo-reading","issueId":"2026-12-01","title":"What a Margin Is For","section":"Learning",
+      "deck":"A small exercise in reading with a pencil.","minutes":1,
+      "paragraphs":[
+        {"id":"p1","text":"A margin gives a reader somewhere to pause. When a sentence seems important, write a short question beside it instead of copying the whole passage."},
+        {"id":"p2","text":"Return to the question the next day. If you can answer it in your own words, your annotation has helped you remember the argument. If the answer is unclear, reread the paragraph and revise your note."},
+        {"id":"p3","text":"The aim is to leave enough context for your future self. One precise question is often more useful than a page of highlights."}
+      ]
+    },
+    {
+      "id":"margin-demo-design","issueId":"2026-12-01","title":"A Place for Unfinished Notes","section":"Design",
+      "deck":"Why a reading tool needs room for tentative ideas.","minutes":1,
+      "paragraphs":[
+        {"id":"p1","text":"A useful notebook makes it easy to capture a provisional thought. A reader may notice a pattern before knowing whether it matters."},
+        {"id":"p2","text":"Keeping the original passage nearby makes the idea easier to evaluate. Later, the reader can compare the note with the source and decide whether to keep it."}
+      ]
+    }
+  ],
+  "featuredId":"margin-demo-reading"
+}
