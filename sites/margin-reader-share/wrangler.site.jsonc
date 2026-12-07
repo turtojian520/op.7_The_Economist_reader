@@ -1,0 +1,8 @@
+{
+  "name": "margin-reader-site",
+  "compatibility_date": "2026-11-10",
+  "workers_dev": true,
+  "assets": {
+    "directory": "dist-pages"
+  }
+}
