@@ -2,6 +2,8 @@
 
 正式站点 [margin.fashion](https://margin.fashion) 收录 33 期《经济学人》、三期《大西洋月刊》和一份《明镜》德语公开新闻合集，共 2,238 个文章与图表条目；GitHub Pages 只保留跳转入口。打开「书架」，在「你的期刊」点选封面即可查看该期目录。
 
+> **环境定位**：生产站点是 [margin.fashion](https://margin.fashion)（Cloudflare Workers）；GitHub Pages 只做跳转。本目录里的 ChatGPT Sites（`.openai/hosting.json`）仅用于测试新功能，不作为生产部署环境，也不会接收 `main` 的自动发布。
+
 阅读页按原 EPUB 的段落位置展示已导入的原刊图片，图片保持完整比例、不裁切。点击可打开模态窗口，支持两倍放大、滚动查看、打开原图及 Esc 关闭；手机端同样可用。放大沿用 EPUB 的原始图片，清晰度上限取决于原文件分辨率。
 
 ## 文章收藏夹

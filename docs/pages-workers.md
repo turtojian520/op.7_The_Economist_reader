@@ -2,6 +2,10 @@
 
 正式站点：<https://margin.fashion>。前端是 Cloudflare Worker `margin-reader-site` 的静态资源（构建目录 `dist-pages`），API 是 `margin-reader-api`（<https://api.margin.fashion>）。GitHub Pages 只发布一个跳转页，作为旧链接和仓库入口，访问后自动前往 margin.fashion。
 
+## 测试环境（ChatGPT Sites，仅测试）
+
+`.openai/hosting.json` 的 ChatGPT Sites 部署只用于试验新功能，不参与生产发布；生产入口固定为 margin.fashion。测试部署不要当成正式链接分享，也不要把测试内容合并进 `main` 的生产目录。本仓库的自动发布链路只构建和部署 `dist-pages`，不会调用 Sites。
+
 ## 自动发布
 
 合并到 `main` 后，`.github/workflows/reader-pages.yml`（Reader Deploy）会：
