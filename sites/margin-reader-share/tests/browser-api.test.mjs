@@ -27,9 +27,9 @@ test('article API retains inline figure positions and all four economic data ima
 
 test('all imported editions are readable with no workstation paths in published content',async()=>{
  const api=makeApi(storage());const catalog=await api('/catalog');
- assert.equal(catalog.articles.length,2162);
- assert.equal(catalog.issues.length,32);
- assert.equal(catalog.issues.filter(i=>i.title==='The Economist').length,28);
+ assert.equal(catalog.articles.length,2238);
+ assert.equal(catalog.issues.length,33);
+ assert.equal(catalog.issues.filter(i=>i.title==='The Economist').length,29);
  assert.equal(catalog.issues.filter(i=>i.title==='The Atlantic').length,3);
  assert.equal(catalog.issues.filter(i=>i.title.startsWith('DER SPIEGEL')).length,1);
  assert.ok(catalog.articles.every(a=>!a.paragraphs));
