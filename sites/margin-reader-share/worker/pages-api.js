@@ -1,6 +1,6 @@
 import catalog from '../demo-public/content/catalog.json' with {type: 'json'};
 import {articlePath} from '../src/article-path.js';
-import {createLookupService, respond} from './lookup.js';
+import {createLookupService, isReaderOrigin, respond} from './lookup.js';
 
 const apiPaths = new Set(['/api/lookup', '/api/summary', '/api/ai/status']);
 export function createPagesApi(fetcher = globalThis.fetch) {
@@ -27,7 +27,7 @@ export function createPagesApi(fetcher = globalThis.fetch) {
       if (!apiPaths.has(pathname)) return respond({error: '接口不存在。'}, 404);
 
       const origin = request.headers.get('Origin');
-      if (!env.READER_ORIGIN || origin !== env.READER_ORIGIN) {
+      if (!isReaderOrigin(origin, env.READER_ORIGIN)) {
         return respond({error: '请在当前阅读器中发起查询。', code: 'origin_mismatch'}, 403);
       }
       const cors = {
