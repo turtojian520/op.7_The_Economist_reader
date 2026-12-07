@@ -32,7 +32,7 @@ def restore(archive):
     if not missing:
         return 0
 
-    data = download(MANIFEST['root'] + archive['path'])
+    data = download(archive.get('root', MANIFEST['root']) + archive['path'])
     if sha256(data).hexdigest() != archive['sha256']:
         raise ValueError(f"Source archive checksum mismatch for {archive['issue']}")
 
