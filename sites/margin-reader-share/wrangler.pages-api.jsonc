@@ -5,7 +5,7 @@
   "workers_dev": true,
   "preview_urls": false,
   "vars": {
-    "READER_ORIGIN": "https://turtojian520.github.io",
-    "READER_BASE_URL": "https://turtojian520.github.io/op.7_The_Economist_reader"
+    "READER_ORIGIN": "https://margin.fashion,https://turtojian520.github.io",
+    "READER_BASE_URL": "https://margin-reader-site.woniujun520.workers.dev"
   }
 }

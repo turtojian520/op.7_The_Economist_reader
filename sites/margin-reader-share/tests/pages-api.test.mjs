@@ -39,20 +39,27 @@ test('Pages can preflight and receive API errors across origins', async () => {
   assert.equal((await unknown.json()).code, 'article_not_found');
 });
 
-test('the Worker loads one article from the configured Pages project', async () => {
+test('the Worker loads an article from the publication site for each configured reader origin', async () => {
   const articleId = '2026-11-28-001';
-  const base = origin + '/project';
+  const base = 'https://reader-site.example.workers.dev';
+  const site = 'https://margin.fashion';
+  const deployment = {READER_ORIGIN: `${site}, ${origin}`, READER_BASE_URL: base};
   const paths = [];
   const reader = createPagesApi(async path => {
     paths.push(path);
     return Response.json({id: articleId, title:'Article', paragraphs:[{id:'p1',text:'Example text.'}]});
   });
-  const post = articleId => reader.fetch(new Request(url, {
+  const post = (articleId, readerOrigin) => reader.fetch(new Request(url, {
     method:'POST',
-    headers:{Origin:origin,'Content-Type':'application/json'},
+    headers:{Origin:readerOrigin,'Content-Type':'application/json'},
     body:JSON.stringify({articleId}),
-  }), {...env, READER_BASE_URL:base});
-  assert.equal((await post(articleId)).status, 503);
-  assert.equal((await post('../elsewhere')).status, 404);
-  assert.deepEqual(paths, [base+'/content/articles/'+articleId+'.json']);
+  }), deployment);
+  for (const readerOrigin of [site, origin]) {
+    const response = await post(articleId, readerOrigin);
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get('access-control-allow-origin'), readerOrigin);
+  }
+  assert.equal((await post('../elsewhere', site)).status, 404);
+  const articlePath = `${base}/content/articles/${articleId}.json`;
+  assert.deepEqual(paths, [articlePath, articlePath]);
 });
