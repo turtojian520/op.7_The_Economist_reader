@@ -9,6 +9,7 @@
     "prebuild:pages": "python3 scripts/restore-pages-media.py",
     "build:pages": "node scripts/build-pages.mjs",
     "deploy:worker": "wrangler deploy --config wrangler.pages-api.jsonc",
+    "deploy:site": "wrangler deploy --config wrangler.site.jsonc",
     "preview": "vite preview --host 127.0.0.1 --port 4187",
     "pretest": "python3 scripts/restore-pages-media.py",
     "test": "node --test tests/*.test.mjs"

@@ -68,6 +68,6 @@ Esc 关闭选区及阅读辅助浮层；所有主要操作支持键盘焦点。�
 - Hallmark：`bash qa/run-hallmark.sh`，固定上游提交；会在项目 `.cache/` 获取源码并运行真实 Chrome 多宽度检查。
 - 数据保存在 `server/runtime/db/`，该目录和依赖已加入 `.gitignore`。请勿删除它来“重置”真实笔记。
 
-## ChatGPT Sites 分享版
+## 正式分享版（margin.fashion）
 
-已发布：[旁读 Margin](https://margin-economist-reader.hybrid-klvvc-7155.chatgpt.site)，访问范围以 Sites 当前设置为准。线上版已接入 Magpie DeepSeek 查词与翻译，持有分享链接的访问者无需登录 ChatGPT 即可使用站主的 API。分享版源码位于 `../sites/margin-reader-share/`，不连接本机 PHP，学习记录分别保存在访问者自己的浏览器；本地已有笔记和答题数据未上传。
+已发布：[旁读 Margin](https://margin.fashion)，GitHub Pages 只保留跳转入口。线上版已接入 Magpie DeepSeek 查词与翻译，持有分享链接的访问者无需登录即可使用站主的 API。分享版源码位于 `../sites/margin-reader-share/`，不连接本机 PHP，学习记录分别保存在访问者自己的浏览器；本地已有笔记和答题数据未上传。
